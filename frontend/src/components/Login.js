@@ -1,20 +1,32 @@
 import React, { useState } from 'react';
 import { Container, TextField, Button, Typography } from '@material-ui/core';
-import axios from 'axios';
+import api, { setAuthToken } from '../api';
+import { useHistory } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 
 function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
+  const history = useHistory();
+  const { login } = useAuth();
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/login', form);
+      const res = await api.post('/api/auth/login', form);
+      const { token } = res.data;
+      if (token) {
+        setAuthToken(token);
+        login(token);
+      }
       alert('Login successful');
-      console.log(res.data);
+      history.push('/');
     } catch (err) {
-      alert(err.response.data.msg);
+      const msg = err && err.response && err.response.data && err.response.data.msg
+        ? err.response.data.msg
+        : 'Login failed. Please check your network and credentials.';
+      alert(msg);
     }
   };
 
