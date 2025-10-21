@@ -15,10 +15,10 @@ function Login() {
     e.preventDefault();
     try {
       const res = await api.post('/api/auth/login', form);
-      const { token } = res.data;
+      const { token, user } = res.data;
       if (token) {
         setAuthToken(token);
-        login(token);
+        login(token, user);
       }
       alert('Login successful');
       history.push('/');

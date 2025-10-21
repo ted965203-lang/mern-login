@@ -15,10 +15,10 @@ function Register() {
     e.preventDefault();
     try {
       const res = await api.post('/api/auth/register', form);
-      const { token } = res.data;
+      const { token, user } = res.data;
       if (token) {
         setAuthToken(token);
-        login(token);
+        login(token, user);
       }
       alert('Registered successfully');
       history.push('/');
